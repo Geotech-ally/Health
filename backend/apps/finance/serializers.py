@@ -58,7 +58,9 @@ class InvoiceSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = [
             "invoice_no",
+            "patient",
             "patient_name",
+            "appointment",
             "appointment_no",
             "issued_by",
             "paid_amount",
@@ -112,7 +114,9 @@ class PaymentSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = [
             "payment_no",
+            "invoice",
             "invoice_no",
+            "patient",
             "patient_name",
             "received_by",
             "payment_date",

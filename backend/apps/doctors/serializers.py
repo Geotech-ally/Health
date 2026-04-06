@@ -52,7 +52,9 @@ class ReferralSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = [
             "referral_no",
+            "patient",
             "patient_name",
+            "referring_doctor",
             "referring_doctor_name",
             "created_at",
             "updated_at",

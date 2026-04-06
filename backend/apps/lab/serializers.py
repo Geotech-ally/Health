@@ -28,7 +28,9 @@ class LabRequestSerializer(serializers.ModelSerializer):
         fields = "__all__"
         read_only_fields = [
             "lab_no",
+            "patient",
             "patient_name",
+            "ordered_by",
             "ordered_by_name",
             "created_at",
             "updated_at",

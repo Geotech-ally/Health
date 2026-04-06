@@ -29,6 +29,7 @@ class AppointmentSerializer(serializers.ModelSerializer):
     appointment_date = serializers.DateField(write_only=True, required=False)
     appointment_time = serializers.TimeField(write_only=True, required=False)
     appointment_type = serializers.CharField(write_only=True, required=False, allow_blank=True)
+    scheduled_at = serializers.DateTimeField(required=False)
 
     class Meta:
         model = Appointment
@@ -55,7 +56,9 @@ class AppointmentSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = [
             "appointment_no",
+            "patient",
             "patient_name",
+            "doctor",
             "doctor_name",
             "booked_by",
             "created_at",
