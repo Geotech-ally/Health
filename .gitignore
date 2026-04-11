@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.Python
+.pytest_cache/
+.mypy_cache/
+.codex
+.venv/
+venv/
+env/
+node_modules/
+frontend/node_modules/
+frontend/dist/
+backend/staticfiles/
+backend/db.sqlite3
+backend/nexacare_dev.db
+.DS_Store
+*.log
