@@ -1,21 +1,44 @@
-from rest_framework import generics, permissions, serializers, status
-from rest_framework.response import Response
-from rest_framework.views import APIView
-from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
-from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
+import logging
 import random
 import uuid
 
-from apps.users.models import User
+from rest_framework import generics, permissions, serializers, status
+from rest_framework.response import Response
+from rest_framework.views import APIView
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
+from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
-from apps.users.serializers import UserSerializer
+from apps.users.models import User
+from apps.users.serializers import UserSerializer, sanitize_validation_payload
 
 from .serializers import ChangePasswordSerializer, RegisterSerializer
+
+logger = logging.getLogger(__name__)
+
+
+def _log_registration_validation_error(request, payload):
+    logger.warning(
+        "Registration request rejected. path=%s payload=%s",
+        request.path,
+        sanitize_validation_payload(payload),
+    )
 
 
 class RegisterView(generics.CreateAPIView):
     serializer_class = RegisterSerializer
     permission_classes = [permissions.AllowAny]
+
+    def create(self, request, *args, **kwargs):
+        payload = request.data.copy()
+        serializer = self.get_serializer(data=payload)
+        try:
+            serializer.is_valid(raise_exception=True)
+        except serializers.ValidationError:
+            _log_registration_validation_error(request, payload)
+            raise
+        self.perform_create(serializer)
+        headers = self.get_success_headers(serializer.data)
+        return Response(serializer.data, status=status.HTTP_201_CREATED, headers=headers)
 
 
 class PatientRegisterView(generics.CreateAPIView):
@@ -26,7 +49,11 @@ class PatientRegisterView(generics.CreateAPIView):
         payload = request.data.copy()
         payload["role"] = "Patient"
         serializer = self.get_serializer(data=payload)
-        serializer.is_valid(raise_exception=True)
+        try:
+            serializer.is_valid(raise_exception=True)
+        except serializers.ValidationError:
+            _log_registration_validation_error(request, payload)
+            raise
         self.perform_create(serializer)
         headers = self.get_success_headers(serializer.data)
         return Response(serializer.data, status=status.HTTP_201_CREATED, headers=headers)

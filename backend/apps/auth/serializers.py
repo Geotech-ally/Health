@@ -1,9 +1,19 @@
+import logging
+
 from rest_framework import serializers
 
 from apps.users.models import User
+from apps.users.serializers import (
+    ValidationLoggingMixin,
+    resolve_username,
+    validate_single_hospital_admin,
+)
+
+logger = logging.getLogger(__name__)
 
 
-class RegisterSerializer(serializers.ModelSerializer):
+class RegisterSerializer(ValidationLoggingMixin, serializers.ModelSerializer):
+    validation_logger = logger
     password = serializers.CharField(write_only=True, min_length=8)
     password2 = serializers.CharField(write_only=True, required=False)
 
@@ -28,18 +38,23 @@ class RegisterSerializer(serializers.ModelSerializer):
             "hospital_name",
             "otp_verified",
         ]
+        extra_kwargs = {
+            "username": {"required": False, "allow_blank": True},
+            "email": {"required": False, "allow_blank": True},
+        }
 
     def validate(self, attrs):
         password2 = attrs.pop("password2", None)
         if password2 and password2 != attrs["password"]:
             raise serializers.ValidationError({"password": "Passwords do not match."})
-        
-        attrs.setdefault("username", attrs.get("email") or attrs.get("staff_id") or attrs.get("id_number") or "")
-        
+
+        attrs = resolve_username(attrs, instance=self.instance)
+        attrs = validate_single_hospital_admin(attrs, instance=self.instance)
+
         if attrs.get("role") == "Patient":
             age_val = attrs.get("age")
             attrs["is_minor"] = age_val is not None and age_val < 18 if age_val is not None else False
-        
+
         return attrs
 
     def create(self, validated_data):
