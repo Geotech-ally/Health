@@ -4,7 +4,12 @@ import sys
 
 
 def main():
-    os.environ.setdefault("DJANGO_SETTINGS_MODULE", "health_project.settings.development")
+    # Use production settings in Railway, development locally
+    settings_module = os.environ.get(
+        "DJANGO_SETTINGS_MODULE",
+        "health_project.settings.production" if os.environ.get("RAILWAY_ENVIRONMENT_NAME") else "health_project.settings.development"
+    )
+    os.environ.setdefault("DJANGO_SETTINGS_MODULE", settings_module)
     try:
         from django.core.management import execute_from_command_line
     except ImportError as exc:
@@ -18,3 +23,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
