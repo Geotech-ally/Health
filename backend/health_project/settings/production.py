@@ -1,4 +1,14 @@
 from .base import *  # noqa: F401,F403
+import os
+import dj_database_url
+
+DATABASES = {
+    'default': dj_database_url.config(
+        default=os.environ.get('DATABASE_URL'),
+        conn_max_age=600,
+        ssl_require=True
+    )
+}
 
 
 DEBUG = False
