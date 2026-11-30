@@ -3,6 +3,7 @@ import React, { useState } from "react"
 import { useApp } from "../../context/AppContext"
 import authService from "../../services/authService"
 import AuthBox from "./AuthBox"
+import Icon from "../common/Icon"
 
 export default function AuthPage() {
   const { setUser, setToken, toast } = useApp()
@@ -72,10 +73,10 @@ export default function AuthPage() {
   }
 
   return (
-    <div id="pg-auth" style={{ display: 'flex' }}>
+    <div id="pg-auth" className="auth-page">
       <div className="auth-left">
         <div className="auth-brand">
-          <div className="auth-logo">⚕️</div>
+          <div className="auth-logo"><Icon name="cross" size={21} /></div>
           <div className="brand-name">
             Nexa<span>Care</span>
           </div>
@@ -91,23 +92,20 @@ export default function AuthPage() {
           </p>
           <div className="auth-metrics">
             <div className="auth-metric">
+              <span className="auth-metric-icon tone-blue"><Icon name="users" size={20} /></span>
               <div className="auth-metric-val">1,284</div>
               <div className="auth-metric-lbl">Patients Managed</div>
             </div>
             <div className="auth-metric">
+              <span className="auth-metric-icon tone-green"><Icon name="calendar" size={20} /></span>
               <div className="auth-metric-val">2,840</div>
               <div className="auth-metric-lbl">Appointments</div>
             </div>
           </div>
         </div>
 
-        <div
-          style={{
-            fontSize: '0.72rem',
-            color: 'var(--text-3)',
-            fontFamily: 'var(--font-mono)',
-          }}
-        >
+        <div className="auth-page-note">
+          <Icon name="shield" size={20} />
           Django backend API connected. Local mode fallback available.
         </div>
       </div>

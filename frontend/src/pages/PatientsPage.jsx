@@ -95,7 +95,7 @@ function PatientsPageInner() {
           <input
             type="text"
             className="inp"
-            placeholder="🔍 Search patients…"
+            placeholder="Search patients..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             style={{ width: '220px' }}
@@ -104,7 +104,7 @@ function PatientsPageInner() {
             className="btn btn-primary"
             onClick={() => setShowForm(!showForm)}
           >
-            ＋ Register
+            + Register
           </button>
         </div>
       </div>

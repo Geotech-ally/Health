@@ -238,19 +238,41 @@ export default function AuthBox({
 
   return (
     <div className="auth-box">
+      {mode !== 'forgot' && (
+        <div className="auth-tabs" role="tablist" aria-label="Account access">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === 'login'}
+            className={mode === 'login' ? 'active' : ''}
+            onClick={() => onModeChange('login')}
+          >
+            Sign in
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === 'register'}
+            className={mode === 'register' ? 'active' : ''}
+            onClick={() => onModeChange('register')}
+          >
+            Register
+          </button>
+        </div>
+      )}
       {mode === 'login' ? (
         <>
-          <h2>Sign In</h2>
-          <p className="auth-sub">Access your NexaCare account</p>
+          <h2>Welcome back</h2>
+          <p className="auth-sub">Sign in to continue to your dashboard.</p>
 
           <form onSubmit={handleLoginSubmit}>
             <div className="fld">
-              <label>Email, Staff ID or ID Number</label>
+              <label>Username</label>
               <input
                 type="text"
                 name="username"
                 className="inp"
-                placeholder="staff@hospital.ke / NHID / BC No."
+                placeholder="Enter your registered username"
                 value={loginData.username}
                 onChange={handleLoginChange}
               />
@@ -269,7 +291,7 @@ export default function AuthBox({
             </div>
 
             <button type="submit" className="btn btn-primary btn-full">
-              Sign In →
+              Sign in
             </button>
           </form>
 

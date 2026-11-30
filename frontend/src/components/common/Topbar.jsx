@@ -1,7 +1,27 @@
 import React, { useState } from 'react'
 
 import { getInitials } from '../../utils/helpers'
-import { ROLE_CFG } from '../../utils/mockData'
+import { useApp } from '../../context/AppContext'
+import Icon from './Icon'
+
+const sectionTitles = {
+  's-dashboard': 'Dashboard',
+  's-patients': 'Patients',
+  's-records': 'Medical records',
+  's-appts': 'Appointments',
+  's-prescriptions': 'Prescriptions',
+  's-lab-requests': 'Laboratory',
+  's-lab-results': 'Lab results',
+  's-referrals': 'Referrals',
+  's-finance': 'Finance',
+  's-users': 'User accounts',
+  's-admin': 'Admin centre',
+}
+
+const getShiftLabel = (hour) => {
+  if (hour >= 7 && hour < 19) return 'Day shift · 07:00–19:00'
+  return 'Night shift · 19:00–07:00'
+}
 
 export default function Topbar({
   user,
@@ -9,8 +29,14 @@ export default function Topbar({
   onSearch,
 }) {
   const [searchQuery, setSearchQuery] = useState('')
-  const cfg = ROLE_CFG[user?.role] || {}
+  const { currentSection } = useApp()
   const initials = getInitials(user?.name)
+  const now = new Date()
+  const dateLabel = new Intl.DateTimeFormat('en-KE', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+  }).format(now)
 
   const handleSearch = (e) => {
     const query = e.target.value
@@ -19,42 +45,50 @@ export default function Topbar({
   }
 
   return (
-    <div className="topbar">
+    <header className="topbar">
       <button
         className="tb-ham"
         onClick={onMenuClick}
         title="Toggle menu"
+        aria-label="Toggle navigation"
+        type="button"
       >
-        ☰
+        <Icon name="menu" size={18} />
       </button>
 
       <div className="tb-title">
-        NexaCare <span>Portal</span>
+        {sectionTitles[currentSection] || 'Care workspace'}
       </div>
 
-      <div className="tb-search">
-        <span className="si">🔍</span>
+      <label className="tb-search">
+        <span className="si"><Icon name="search" size={16} /></span>
         <input
           type="text"
-          placeholder="Search..."
+          aria-label="Search workspace"
+          placeholder="Search patients, records..."
           value={searchQuery}
           onChange={handleSearch}
         />
+      </label>
+
+      <div className="tb-date" aria-label={`${dateLabel}, ${getShiftLabel(now.getHours())}`}>
+        <span>{dateLabel}</span>
+        <small>{getShiftLabel(now.getHours())}</small>
       </div>
 
       <div className="tb-actions">
-        <button className="tb-btn" title="Notifications">
-          🔔
+        <button className="tb-btn" title="Notifications" aria-label="Notifications" type="button">
+          <Icon name="bell" size={17} />
           <span className="tb-dot" />
         </button>
-        <div
-          className="tb-av"
-          style={{ background: cfg.col }}
-          title={user?.name}
-        >
-          {initials}
+        <div className="tb-profile" title={user?.name}>
+          <div className="tb-av">{initials}</div>
+          <div className="tb-profile-copy">
+            <span className="tb-profile-name">{user?.name}</span>
+            <span className="tb-profile-role">{user?.role}</span>
+          </div>
         </div>
       </div>
-    </div>
+    </header>
   )
 }

@@ -8,8 +8,8 @@
  */
 export const gradCol = (name) => {
   const colors = [
-    '#00d4ff', '#1adb8a', '#ffb347',
-    '#ff4d6d', '#a78bfa', '#38bdf8',
+    '#2563EB', '#1E8E3E', '#D97706',
+    '#B42318', '#7C3AED', '#0D9488',
   ]
   let hash = 0
   for (let i = 0; i < name.length; i++) {

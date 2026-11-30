@@ -1,197 +1,236 @@
 import { useApp } from '../context/AppContext'
+import Icon from '../components/common/Icon'
 import {
   APPTS,
   DRUGS,
   FACILITIES,
+  FIN_INVOICES,
+  FIN_PAYMENTS,
   LAB_REQUESTS,
   LAB_RESULTS,
   MEDICAL_RECORDS,
   PRESCRIPTIONS,
+  PATS,
   REFERRALS,
   ROLE_CFG,
   USERS,
 } from '../utils/mockData'
 
-const actionMap = {
-  Doctor: [
-    { label: 'Open Records', section: 's-records' },
-    { label: 'Request Labs', section: 's-lab-requests' },
-    { label: 'Create Referral', section: 's-referrals' },
+const currency = new Intl.NumberFormat('en-KE', {
+  style: 'currency',
+  currency: 'KES',
+  maximumFractionDigits: 0,
+})
+
+const openReferrals = REFERRALS.filter((item) => item.status !== 'Completed').length
+const openLabRequests = LAB_REQUESTS.filter((item) => item.status !== 'Completed').length
+const pendingPrescriptions = PRESCRIPTIONS.filter((item) => item.status === 'Pending').length
+const activeInvoices = FIN_INVOICES.filter((item) => Number(item.balance) > 0).length
+const recordedPayments = FIN_PAYMENTS.reduce((sum, item) => sum + Number(item.amount || 0), 0)
+const pendingPayments = FIN_PAYMENTS.filter((item) => item.status === 'Pending').length
+
+const statsByRole = {
+  Administrator: [
+    { label: 'Active accounts', value: USERS.filter((item) => item.status === 'Active').length, note: 'Current user roster', icon: 'users', tone: 'blue' },
+    { label: 'Facilities', value: FACILITIES.length, note: 'In the facility directory', icon: 'building', tone: 'teal' },
+    { label: 'Open referrals', value: openReferrals, note: 'Awaiting completion', icon: 'arrowUpRight', tone: 'violet' },
+    { label: 'Appointments', value: APPTS.length, note: 'In the schedule', icon: 'calendar', tone: 'amber' },
   ],
-  'Health Records Officer': [
-    { label: 'Register Patients', section: 's-patients' },
-    { label: 'Manage Records', section: 's-records' },
-    { label: 'Link Referrals', section: 's-referrals' },
+  Doctor: [
+    { label: 'Patient records', value: MEDICAL_RECORDS.length, note: 'Available in this workspace', icon: 'clipboard', tone: 'blue' },
+    { label: 'Appointments', value: APPTS.length, note: 'In the schedule', icon: 'calendar', tone: 'blue' },
+    { label: 'Open lab requests', value: openLabRequests, note: 'Awaiting completion', icon: 'flask', tone: 'violet' },
+    { label: 'Open referrals', value: openReferrals, note: 'Awaiting completion', icon: 'arrowUpRight', tone: 'amber' },
+  ],
+  Nurse: [
+    { label: 'Registered patients', value: PATS.length, note: 'In the patient list', icon: 'users', tone: 'blue' },
+    { label: 'Appointments', value: APPTS.length, note: 'In the schedule', icon: 'calendar', tone: 'blue' },
+    { label: 'Open lab requests', value: openLabRequests, note: 'Awaiting completion', icon: 'flask', tone: 'violet' },
+    { label: 'Patient records', value: MEDICAL_RECORDS.length, note: 'Available in this workspace', icon: 'clipboard', tone: 'amber' },
   ],
   'Lab Technician': [
-    { label: 'Open Worklist', section: 's-lab-requests' },
-    { label: 'Release Results', section: 's-lab-results' },
+    { label: 'Tests in worklist', value: LAB_REQUESTS.length, note: 'Across all statuses', icon: 'flask', tone: 'violet' },
+    { label: 'Open requests', value: openLabRequests, note: 'Awaiting completion', icon: 'activity', tone: 'blue' },
+    { label: 'Results released', value: LAB_RESULTS.length, note: 'Available in the register', icon: 'clipboard', tone: 'teal' },
+    { label: 'Urgent requests', value: LAB_REQUESTS.filter((item) => item.priority === 'Urgent').length, note: 'Marked urgent', icon: 'activity', tone: 'amber' },
   ],
   Pharmacist: [
-    { label: 'Pending Scripts', section: 's-prescriptions' },
-    { label: 'Manage Inventory', section: 's-prescriptions' },
+    { label: 'Pending prescriptions', value: pendingPrescriptions, note: 'Waiting for pharmacy review', icon: 'pill', tone: 'amber' },
+    { label: 'Dispensed', value: PRESCRIPTIONS.filter((item) => item.status === 'Dispensed').length, note: 'Recorded in the register', icon: 'check', tone: 'green' },
+    { label: 'Low-stock items', value: DRUGS.filter((item) => item.stock <= item.reorderLevel).length, note: 'At or below reorder level', icon: 'clipboard', tone: 'amber' },
+    { label: 'Inventory items', value: DRUGS.length, note: 'In the formulary', icon: 'pill', tone: 'violet' },
   ],
-  Administrator: [
-    { label: 'User Accounts', section: 's-users' },
-    { label: 'Facilities', section: 's-admin' },
-    { label: 'Referral Monitor', section: 's-referrals' },
+  'Health Records Officer': [
+    { label: 'Registered patients', value: PATS.length, note: 'In the patient list', icon: 'users', tone: 'blue' },
+    { label: 'Patient records', value: MEDICAL_RECORDS.length, note: 'Available in this workspace', icon: 'clipboard', tone: 'teal' },
+    { label: 'Appointments', value: APPTS.length, note: 'In the schedule', icon: 'calendar', tone: 'blue' },
+    { label: 'Referral links', value: openReferrals, note: 'Awaiting completion', icon: 'arrowUpRight', tone: 'amber' },
+  ],
+  'Finance Officer': [
+    { label: 'Outstanding invoices', value: activeInvoices, note: 'With a remaining balance', icon: 'wallet', tone: 'amber' },
+    { label: 'Recorded payments', value: currency.format(recordedPayments), note: 'Total in this workspace', icon: 'check', tone: 'green' },
+    { label: 'Invoices', value: FIN_INVOICES.length, note: 'In the billing register', icon: 'clipboard', tone: 'blue' },
+    { label: 'Pending payments', value: pendingPayments, note: 'Awaiting reconciliation', icon: 'activity', tone: 'violet' },
+  ],
+  Cashier: [
+    { label: 'Outstanding invoices', value: activeInvoices, note: 'With a remaining balance', icon: 'wallet', tone: 'amber' },
+    { label: 'Pending payments', value: pendingPayments, note: 'Awaiting reconciliation', icon: 'activity', tone: 'violet' },
+    { label: 'Recorded payments', value: currency.format(recordedPayments), note: 'Total in this workspace', icon: 'check', tone: 'green' },
+    { label: 'Invoices', value: FIN_INVOICES.length, note: 'In the billing register', icon: 'clipboard', tone: 'blue' },
   ],
   Patient: [
-    { label: 'My Records', section: 's-records' },
-    { label: 'Lab Results', section: 's-lab-results' },
-    { label: 'Track Referral', section: 's-referrals' },
+    { label: 'Appointments', value: APPTS.length, note: 'In the care schedule', icon: 'calendar', tone: 'blue' },
+    { label: 'Medical records', value: MEDICAL_RECORDS.length, note: 'Available in this workspace', icon: 'clipboard', tone: 'teal' },
+    { label: 'Prescriptions', value: PRESCRIPTIONS.length, note: 'In the prescription register', icon: 'pill', tone: 'violet' },
+    { label: 'Lab results', value: LAB_RESULTS.length, note: 'Available in the results register', icon: 'flask', tone: 'amber' },
   ],
+}
+
+const operations = [
+  {
+    label: 'Laboratory',
+    detail: `${openLabRequests} requests awaiting completion`,
+    value: LAB_REQUESTS.length,
+    icon: 'flask',
+    tone: 'violet',
+    section: 's-lab-requests',
+  },
+  {
+    label: 'Pharmacy',
+    detail: `${pendingPrescriptions} prescriptions pending review`,
+    value: PRESCRIPTIONS.length,
+    icon: 'pill',
+    tone: 'amber',
+    section: 's-prescriptions',
+  },
+  {
+    label: 'Referrals',
+    detail: `${openReferrals} referrals still open`,
+    value: REFERRALS.length,
+    icon: 'arrowUpRight',
+    tone: 'blue',
+    section: 's-referrals',
+  },
+]
+
+const appointmentStatus = (status) => {
+  if (status === 'In Progress') return { label: 'In progress', className: 'status-progress' }
+  if (status === 'Urgent') return { label: 'Urgent', className: 'status-urgent' }
+  if (status === 'Completed' || status === 'Confirmed') return { label: status, className: 'status-completed' }
+  return { label: 'Upcoming', className: 'status-upcoming' }
 }
 
 export default function Dashboard() {
   const { user, setCurrentSection } = useApp()
-  const cfg = ROLE_CFG[user?.role] || ROLE_CFG.Doctor
+  const roleConfig = ROLE_CFG[user?.role] || {}
   const hour = new Date().getHours()
-  const greeting = hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : 'evening'
-
-  const statsByRole = {
-    Doctor: [
-      { label: 'Patient Records', value: MEDICAL_RECORDS.length, icon: '🧾', color: 'sc-cyan' },
-      { label: 'Today Appointments', value: APPTS.length, icon: '📅', color: 'sc-sky' },
-      { label: 'Pending Labs', value: LAB_REQUESTS.filter((item) => item.status !== 'Completed').length, icon: '🧪', color: 'sc-amber' },
-      { label: 'Open Referrals', value: REFERRALS.filter((item) => item.status !== 'Completed').length, icon: '↗', color: 'sc-violet' },
-    ],
-    'Health Records Officer': [
-      { label: 'Registered Patients', value: MEDICAL_RECORDS.length, icon: '👥', color: 'sc-cyan' },
-      { label: 'Patient Files', value: MEDICAL_RECORDS.length, icon: '🗂', color: 'sc-sky' },
-      { label: 'Appointments', value: APPTS.length, icon: '📅', color: 'sc-amber' },
-      { label: 'Referral Links', value: REFERRALS.length, icon: '↗', color: 'sc-violet' },
-    ],
-    'Lab Technician': [
-      { label: 'Pending Tests', value: LAB_REQUESTS.filter((item) => item.status === 'Pending').length, icon: '🧪', color: 'sc-cyan' },
-      { label: 'Processing', value: LAB_REQUESTS.filter((item) => item.status === 'Processing').length, icon: '⏳', color: 'sc-sky' },
-      { label: 'Released Results', value: LAB_RESULTS.length, icon: '📄', color: 'sc-green' },
-      { label: 'Critical Flags', value: LAB_RESULTS.filter((item) => item.flag === 'critical').length, icon: '🚨', color: 'sc-red' },
-    ],
-    Pharmacist: [
-      { label: 'Pending Scripts', value: PRESCRIPTIONS.filter((item) => item.status === 'Pending').length, icon: '💊', color: 'sc-cyan' },
-      { label: 'Dispensed', value: PRESCRIPTIONS.filter((item) => item.status === 'Dispensed').length, icon: '✅', color: 'sc-green' },
-      { label: 'Low Stock', value: DRUGS.filter((item) => item.stock <= item.reorderLevel).length, icon: '📦', color: 'sc-amber' },
-      { label: 'Inventory Lines', value: DRUGS.length, icon: '🏷', color: 'sc-violet' },
-    ],
-    Administrator: [
-      { label: 'Active Users', value: USERS.filter((item) => item.status === 'Active').length, icon: '🛡', color: 'sc-cyan' },
-      { label: 'Facilities', value: FACILITIES.length, icon: '🏥', color: 'sc-sky' },
-      { label: 'Open Referrals', value: REFERRALS.filter((item) => item.status !== 'Completed').length, icon: '↗', color: 'sc-amber' },
-      { label: 'Care Modules', value: 6, icon: '⚙️', color: 'sc-violet' },
-    ],
-    Patient: [
-      { label: 'Appointments', value: 2, icon: '📅', color: 'sc-cyan' },
-      { label: 'Prescriptions', value: 2, icon: '💊', color: 'sc-green' },
-      { label: 'Lab Results', value: 1, icon: '🧪', color: 'sc-sky' },
-      { label: 'Referrals', value: 1, icon: '↗', color: 'sc-violet' },
-    ],
-  }
-
-  const activityByRole = {
-    Doctor: [
-      'Mary Njeri referral accepted by Kenya Cardiac Centre.',
-      'Two pending lab requests still need results release.',
-      'Alice Wanjiku is due for hypertension review.',
-    ],
-    'Health Records Officer': [
-      'New patient files can now be linked directly to referrals.',
-      'Document uploads support record retrieval and specialist handover.',
-      'Today’s appointment register is available for desk coordination.',
-    ],
-    'Lab Technician': [
-      'Critical troponin result was released for Mary Njeri.',
-      'HbA1c worklist remains active for diabetic review follow-up.',
-      'Pending tests should be cleared before referral transfers today.',
-    ],
-    Pharmacist: [
-      'Amlodipine remains above reorder level after this morning’s dispensing.',
-      'Three pending prescriptions are waiting for pharmacy action.',
-      'Medication history is visible to patients after dispensing.',
-    ],
-    Administrator: [
-      'Referral network coverage is active across four facilities.',
-      'User accounts can be managed centrally from the admin centre.',
-      'Backup and security checks should be reviewed after major role changes.',
-    ],
-    Patient: [
-      'Your latest records, prescriptions, and referral updates are in one place.',
-      'Lab results become visible here immediately after release.',
-      'Use the referral page to track receiving-facility progress.',
-    ],
-  }
-
+  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'
   const stats = statsByRole[user?.role] || statsByRole.Doctor
-  const actions = actionMap[user?.role] || actionMap.Doctor
-  const activity = activityByRole[user?.role] || activityByRole.Doctor
+  const appointments = APPTS.slice(0, 5)
 
   return (
-    <>
-      <div className="ph">
+    <section className="dashboard-page" aria-labelledby="dashboard-title">
+      <header className="dashboard-heading">
         <div>
-          <h2>
-            Good {greeting}, <span>{cfg.pfx ? `${cfg.pfx} ` : ''}{user?.name}</span>
-          </h2>
-          <p>Your workspace is organized around the role workflows in this HMS.</p>
+          <div className="dashboard-eyebrow">{user?.role || 'Care team'} workspace</div>
+          <h1 id="dashboard-title">
+            {greeting}, {roleConfig.pfx ? `${roleConfig.pfx} ` : ''}{user?.name}
+          </h1>
+          <p>Here is the latest overview of care activity in your workspace.</p>
         </div>
+      </header>
+
+      <div className="dashboard-tabs">
+        <span className="dashboard-tab active" aria-current="page">
+          Overview
+        </span>
       </div>
 
-      <div className="stats-grid">
+      <section className="dashboard-stats" aria-label="Key metrics">
         {stats.map((stat) => (
-          <div key={stat.label} className={`stat-card ${stat.color}`}>
-            <div className={`s-ico si-${stat.color.split('-')[1]}`}>{stat.icon}</div>
-            <div className="s-val">{stat.value}</div>
-            <div className="s-lbl">{stat.label}</div>
-            <div className="s-chg neu">Live view with local fallback</div>
-          </div>
+          <article className="dashboard-stat" key={stat.label}>
+            <div className="dashboard-stat-top">
+              <span className={`dashboard-icon tone-${stat.tone}`}>
+                <Icon name={stat.icon} size={19} />
+              </span>
+              <span className="dashboard-stat-label">{stat.label}</span>
+            </div>
+            <div className="dashboard-stat-value">{stat.value}</div>
+            <p className="dashboard-stat-note">{stat.note}</p>
+          </article>
         ))}
-      </div>
+      </section>
 
-      <div className="g2">
-        <div className="card">
-          <div className="card-hd">
-            <h3>Recent Activity</h3>
-          </div>
-          <div className="card-bd">
-            <div style={{ display: 'grid', gap: 12 }}>
-              {activity.map((entry) => (
-                <div
-                  key={entry}
-                  style={{
-                    border: '1px solid var(--border)',
-                    borderRadius: 'var(--r-sm)',
-                    padding: 12,
-                    background: 'var(--bg-3)',
-                    color: 'var(--text-2)',
-                  }}
-                >
-                  {entry}
-                </div>
-              ))}
+      <div className="dashboard-content">
+        <section className="dashboard-panel" aria-labelledby="schedule-title">
+          <div className="dashboard-panel-header">
+            <div>
+              <h2 id="schedule-title">Appointment schedule</h2>
+              <p>Upcoming visits and active consultations</p>
             </div>
+            <button
+              type="button"
+              className="dashboard-link"
+              onClick={() => setCurrentSection('s-appts')}
+            >
+              View schedule <Icon name="chevronRight" size={15} />
+            </button>
           </div>
-        </div>
-
-        <div className="card">
-          <div className="card-hd">
-            <h3>Quick Actions</h3>
-          </div>
-          <div className="card-bd">
-            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-              {actions.map((action) => (
+          <div className="schedule-list">
+            {appointments.map((appointment) => {
+              const status = appointmentStatus(appointment.s)
+              return (
                 <button
-                  key={action.label}
                   type="button"
-                  className="btn btn-ghost"
-                  onClick={() => setCurrentSection(action.section)}
+                  className="schedule-row"
+                  key={appointment.id}
+                  onClick={() => setCurrentSection('s-appts')}
+                  aria-label={`${appointment.t}, ${appointment.p}, ${appointment.type}, ${status.label}`}
                 >
-                  {action.label}
+                  <span className="schedule-time">{appointment.t}</span>
+                  <span>
+                    <span className="schedule-person">{appointment.p}</span>
+                    <span className="schedule-detail">{appointment.type} · {appointment.d}</span>
+                  </span>
+                  <span className={`schedule-status ${status.className}`}>{status.label}</span>
                 </button>
-              ))}
+              )
+            })}
+            {appointments.length === 0 && (
+              <p className="schedule-empty">No appointments are currently listed.</p>
+            )}
+          </div>
+        </section>
+
+        <section className="dashboard-panel" aria-labelledby="operations-title">
+          <div className="dashboard-panel-header">
+            <div>
+              <h2 id="operations-title">Care operations</h2>
+              <p>Current activity by department</p>
             </div>
           </div>
-        </div>
+          <div className="ops-list">
+            {operations.map((operation) => (
+              <button
+                type="button"
+                className="ops-row"
+                key={operation.label}
+                onClick={() => setCurrentSection(operation.section)}
+                aria-label={`Open ${operation.label}: ${operation.detail}`}
+              >
+                <span className={`dashboard-icon tone-${operation.tone}`}>
+                  <Icon name={operation.icon} size={18} />
+                </span>
+                <span className="ops-copy">
+                  <span className="ops-title">{operation.label}</span>
+                  <span className="ops-detail">{operation.detail}</span>
+                </span>
+                <span className="ops-value">{operation.value}</span>
+              </button>
+            ))}
+          </div>
+        </section>
       </div>
-    </>
+    </section>
   )
 }
