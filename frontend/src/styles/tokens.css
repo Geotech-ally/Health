@@ -1,0 +1,93 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
+
+:root {
+  --canvas: #F4F7FD;
+  --surface: #FFFFFF;
+  --surface-subtle: #F8FAFF;
+  --surface-muted: #F4F7FD;
+  --input-bg: #F8FAFF;
+  --border: #E6EAF4;
+  --border-strong: #D6E3FF;
+
+  --text-primary: #1B2340;
+  --text-body: #1B2340;
+  --text-muted: #6B7491;
+
+  --primary: #2563EB;
+  --primary-hover: #1D4ED8;
+  --primary-soft: #EAF1FF;
+  --primary-border: #D6E3FF;
+  --teal: #0D9488;
+  --teal-soft: #E6F5F3;
+  --positive: #16A34A;
+  --positive-soft: #E7F7EE;
+  --warning: #D97706;
+  --warning-soft: #FFF2E5;
+  --violet: #7C3AED;
+  --violet-soft: #F0EBFF;
+  --danger: #DC2626;
+  --danger-soft: #FEF2F2;
+
+  --sidebar: #FFFFFF;
+  --sidebar-link: #6B7491;
+  --sidebar-active: #2563EB;
+  --sidebar-hover: #EAF1FF;
+
+  --shadow-sm: 0 2px 4px rgba(27, 35, 64, .04);
+  --shadow: 0 2px 4px rgba(27, 35, 64, .04), 0 12px 30px rgba(37, 99, 235, .07);
+  --shadow-hover: 0 4px 10px rgba(27, 35, 64, .05), 0 18px 36px rgba(37, 99, 235, .14);
+  --focus-ring: 0 0 0 4px rgba(37, 99, 235, .12);
+  --r: 18px;
+  --r-sm: 12px;
+  --r-xs: 8px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --sidebar-w: 252px;
+  --topbar-h: 68px;
+  --ease: cubic-bezier(.4, 0, .2, 1);
+  --dur: .18s;
+  --font-display: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-body: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Names used by the supplied auth.css reference. */
+  --blue: var(--primary);
+  --blue-dark: var(--primary-hover);
+  --blue-soft: var(--primary-soft);
+  --blue-line: var(--primary-border);
+  --card: var(--surface);
+  --ink: var(--text-primary);
+  --muted: var(--text-muted);
+  --line: var(--border);
+  --green-soft: var(--positive-soft);
+  --purple-soft: var(--violet-soft);
+  --orange-soft: var(--warning-soft);
+  --radius: var(--r);
+
+  /* Compatibility aliases used by existing page styles. */
+  --bg: var(--canvas);
+  --bg-2: var(--surface);
+  --bg-3: var(--surface-subtle);
+  --bg-4: var(--surface-muted);
+  --cyan: var(--primary);
+  --cyan-dim: var(--primary-soft);
+  --cyan-glow: rgba(37, 99, 235, .12);
+  --cyan-border: var(--primary-border);
+  --green: var(--positive);
+  --green-dim: var(--positive-soft);
+  --amber: var(--warning);
+  --amber-dim: var(--warning-soft);
+  --red: var(--danger);
+  --red-dim: var(--danger-soft);
+  --sky: var(--primary);
+  --sky-dim: var(--primary-soft);
+  --violet-dim: var(--violet-soft);
+  --text: var(--text-primary);
+  --text-2: var(--text-body);
+  --text-3: var(--text-muted);
+  --border-2: var(--border-strong);
+}

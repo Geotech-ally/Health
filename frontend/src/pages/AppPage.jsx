@@ -32,7 +32,7 @@ export default function AppPage() {
     )
 
   return (
-    <div id="pg-app" style={{ display: 'flex' }}>
+    <div id="pg-app">
       <Sidebar
         open={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
@@ -53,7 +53,7 @@ export default function AppPage() {
           }}
         />
 
-        <main className="main">
+        <main className="main app-main">
           <ErrorBoundary>
             {currentSection === 's-dashboard' && <Dashboard />}
             {currentSection === 's-patients' && <PatientsPage />}

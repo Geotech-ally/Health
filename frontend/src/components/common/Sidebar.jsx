@@ -3,6 +3,7 @@ import React from 'react'
 import { useApp } from '../../context/AppContext'
 import { getInitials } from '../../utils/helpers'
 import { NAV_BY_ROLE, ROLE_CFG } from '../../utils/mockData'
+import Icon from './Icon'
 
 export default function Sidebar({
   open = false,
@@ -37,10 +38,11 @@ export default function Sidebar({
       <nav
         className="sidebar"
         style={open ? { transform: 'translateX(0)' } : {}}
+        aria-label="Main navigation"
       >
         {/* Brand */}
         <div className="sb-brand">
-          <div className="sb-logo">⚕️</div>
+          <div className="sb-logo"><Icon name="cross" size={18} /></div>
           <div className="sb-brand-name">
             Nexa<span>Care</span>
           </div>
@@ -48,7 +50,7 @@ export default function Sidebar({
 
         {/* User Info */}
         <div className="sb-user">
-          <div className="sb-av" style={{ background: cfg.col }}>
+          <div className="sb-av">
             {initials}
           </div>
           <div>
@@ -63,26 +65,46 @@ export default function Sidebar({
         <nav className="sb-nav">
           {navItems.map((item) => (
             <div key={item.id}>
-              <div
+              <button
+                type="button"
                 className={`nav-item ${
                   currentSection === item.id ? 'active' : ''
                 }`}
                 onClick={() => onNavClick(item.id)}
+                aria-current={currentSection === item.id ? 'page' : undefined}
               >
-                <span className="ni">{item.i}</span>
+                <span className="ni"><Icon name={item.i} size={17} /></span>
                 <span>{item.l}</span>
-              </div>
+                {item.badge ? <span className="nbadge">{item.badge}</span> : null}
+              </button>
             </div>
           ))}
         </nav>
+
+        <div className="sb-assistance">
+          <div className="sb-assistance-icon"><Icon name="circleHelp" size={18} /></div>
+          <div>
+            <strong>Need assistance?</strong>
+            <p>Contact your hospital administrator for support.</p>
+          </div>
+        </div>
+
+        <div className="sb-secure">
+          <span className="sb-secure-icon"><Icon name="lock" size={17} /></span>
+          <span>
+            <strong>Secure workspace</strong>
+            <small>Patient data stays protected</small>
+          </span>
+        </div>
 
         {/* Footer */}
         <div className="sb-footer">
           <button
             className="sb-out"
             onClick={handleLogout}
+            type="button"
           >
-            <span>🚪</span>
+            <Icon name="logOut" size={16} />
             <span>Sign Out</span>
           </button>
         </div>
