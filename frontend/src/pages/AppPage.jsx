@@ -14,12 +14,16 @@ import PatientsPage from './PatientsPage'
 import PrescriptionsPage from './PrescriptionsPage'
 import ReferralsPage from './ReferralsPage'
 import UserManagementPage from './UserManagementPage'
+import { NAV_BY_ROLE } from '../utils/mockData'
 
 export default function AppPage() {
   const { user, currentSection, setCurrentSection } = useApp()
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
   const isAdmin = user?.role === 'Administrator'
+  const allowedSections = NAV_BY_ROLE[user?.role]?.map((item) => item.id) || []
+  const hasSectionAccess = allowedSections.includes(currentSection)
+    || (currentSection === 's-finance-reports' && user?.role === 'Finance Officer')
 
   const renderAdminOnly = (component, label) =>
     isAdmin ? (
@@ -55,17 +59,27 @@ export default function AppPage() {
 
         <main className="main app-main">
           <ErrorBoundary>
-            {currentSection === 's-dashboard' && <Dashboard />}
-            {currentSection === 's-patients' && <PatientsPage />}
-            {currentSection === 's-records' && <MedicalRecordsPage />}
-            {currentSection === 's-appts' && <AppointmentsPage />}
-            {currentSection === 's-prescriptions' && <PrescriptionsPage />}
-            {currentSection === 's-lab-requests' && <LabPage defaultView="requests" />}
-            {currentSection === 's-lab-results' && <LabPage defaultView="results" />}
-            {currentSection === 's-referrals' && <ReferralsPage />}
-            {currentSection === 's-finance' && <FinancePage />}
-            {currentSection === 's-users' && renderAdminOnly(<UserManagementPage />, 'User Management')}
-            {currentSection === 's-admin' && renderAdminOnly(<AdminOperationsPage />, 'the Admin Centre')}
+            {!hasSectionAccess ? (
+              <div className="sec on access-denied" role="alert">
+                <h2>Access Denied</h2>
+                <p>Your authenticated role does not have permission to view this section.</p>
+              </div>
+            ) : (
+              <>
+                {currentSection === 's-dashboard' && <Dashboard />}
+                {currentSection === 's-patients' && <PatientsPage />}
+                {currentSection === 's-records' && <MedicalRecordsPage />}
+                {currentSection === 's-appts' && <AppointmentsPage />}
+                {currentSection === 's-prescriptions' && <PrescriptionsPage />}
+                {currentSection === 's-lab-requests' && <LabPage defaultView="requests" />}
+                {currentSection === 's-lab-results' && <LabPage defaultView="results" />}
+                {currentSection === 's-referrals' && <ReferralsPage />}
+                {currentSection === 's-finance' && <FinancePage />}
+                {currentSection === 's-finance-reports' && <FinancePage defaultView="reports" />}
+                {currentSection === 's-users' && renderAdminOnly(<UserManagementPage />, 'User Management')}
+                {currentSection === 's-admin' && renderAdminOnly(<AdminOperationsPage />, 'the Admin Centre')}
+              </>
+            )}
           </ErrorBoundary>
         </main>
       </div>

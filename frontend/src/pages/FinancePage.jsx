@@ -5,6 +5,7 @@ import { FIN_INVOICES, FIN_PAYMENTS, PATS, PRESCRIPTIONS, LAB_REQUESTS, DRUGS, R
 import { fmtKsh, formatDate } from '../utils/helpers'
 import ErrorBoundary from '../components/common/ErrorBoundary'
 import LoadingSpinner from '../components/common/LoadingSpinner'
+import PaymentReceiptModal, { createReceiptNumber } from '../components/finance/PaymentReceiptModal'
 
 const statusClass = {
   Paid: 'badge bg',
@@ -35,17 +36,20 @@ const serviceTypes = [
   { value: 'other', label: 'Other', price: 0 },
 ]
 
-function FinancePageInner() {
+const isShaInsurance = (value) => /sha|nhif|insurance/i.test(String(value || ''))
+
+function FinancePageInner({ defaultView = 'billing' }) {
   const { user, toast } = useApp()
   const [invoices, setInvoices] = useState([])
   const [payments, setPayments] = useState([])
   const [patients, setPatients] = useState([])
   const [referrals, setReferrals] = useState([])
   const [loading, setLoading] = useState(true)
-  const [view, setView] = useState('billing')
+  const [view, setView] = useState(defaultView)
   const [selectedInvoice, setSelectedInvoice] = useState(null)
   const [showNewInvoice, setShowNewInvoice] = useState(false)
   const [showPayment, setShowPayment] = useState(false)
+  const [receiptData, setReceiptData] = useState(null)
   const [reportPeriod, setReportPeriod] = useState('daily')
   
   const [billingForm, setBillingForm] = useState({
@@ -206,15 +210,19 @@ function FinancePageInner() {
         method: paymentForm.method,
         transactionRef: paymentForm.transactionRef,
         status: 'Completed',
-        date: new Date().toLocaleString('en-GB'),
+        date: new Date().toISOString(),
       }
+      payment.receiptNumber = createReceiptNumber(payment.id, payment.date)
 
       setPayments(prev => [payment, ...prev])
       
-      const newBalance = Math.max(0, invoice.balance - amount)
+      const newBalance = Math.max(0, Number(invoice?.balance || amount) - amount)
+      const updatedInvoice = invoice
+        ? { ...invoice, balance: newBalance, status: newBalance === 0 ? 'Paid' : 'Partially Paid' }
+        : null
       setInvoices(prev => prev.map(inv => 
         inv.id === paymentForm.invoiceId 
-          ? { ...inv, balance: newBalance, status: newBalance === 0 ? 'Paid' : 'Partially Paid' }
+          ? updatedInvoice
           : inv
       ))
 
@@ -226,6 +234,13 @@ function FinancePageInner() {
         notes: '',
       })
       setShowPayment(false)
+      setReceiptData({
+        payment,
+        invoice: updatedInvoice,
+        patient: patients.find((item) =>
+          item.id === invoice?.patientId || item.name === payment.patient,
+        ),
+      })
       toast(`Payment of ${fmtKsh(amount)} recorded`, 'ok')
     } catch (err) {
       toast(err.message || 'Failed to record payment', 'err')
@@ -250,27 +265,10 @@ function FinancePageInner() {
 
   function generateReceipt(payment) {
     const invoice = invoices.find(inv => inv.id === payment.invoice)
-    const content = `
-RECEIPT
-================================
-NexaCare Hospital
-Receipt No: ${payment.id}
-Date: ${payment.date}
---------------------------------
-Patient: ${payment.patient}
-Invoice: ${payment.invoice}
-Amount Paid: ${fmtKsh(payment.amount)}
-Payment Method: ${payment.method}
-Transaction Ref: ${payment.transactionRef || 'N/A'}
---------------------------------
-Thank you for your payment!
-    `.trim()
-    
-    const printWindow = window.open('', '_blank')
-    printWindow.document.write(`<pre>${content}</pre>`)
-    printWindow.document.close()
-    printWindow.print()
-    toast('Receipt generated', 'ok')
+    const patient = patients.find((item) =>
+      item.id === invoice?.patientId || item.name === payment.patient,
+    )
+    setReceiptData({ payment, invoice, patient })
   }
 
   const pendingInvoices = invoices.filter(i => i.status === 'Issued' || i.status === 'Pending')
@@ -643,6 +641,11 @@ Thank you for your payment!
                       <span className={statusClass[inv.status]}>{inv.status}</span>
                     </div>
                     <div style={{ fontSize: '.85rem' }}>{inv.patient}</div>
+                    {isShaInsurance(inv.paymentMethod || inv.payment_method || inv.insuranceProvider || inv.insurance_provider) && (
+                      <span className="sha-readiness-tag" title="SHA / Insurance eligibility and claims pathway">
+                        SHA / Insurance pathway
+                      </span>
+                    )}
                     <div style={{ fontSize: '.85rem', color: 'var(--amber)', marginTop: 4 }}>
                       Balance: {fmtKsh(inv.balance)}
                     </div>
@@ -687,16 +690,25 @@ Thank you for your payment!
               ) : (
                 payments.slice(0, 15).map(pay => (
                   <tr key={pay.id}>
-                    <td><code>{pay.id}</code></td>
+                    <td><code>{pay.receiptNumber || createReceiptNumber(pay.id, pay.date)}</code></td>
                     <td>{pay.patient}</td>
                     <td>{pay.invoice}</td>
                     <td><strong style={{ color: 'var(--green)' }}>{fmtKsh(pay.amount)}</strong></td>
-                    <td>{pay.method}</td>
+                    <td>
+                      {pay.method}
+                      {isShaInsurance(pay.method || pay.payment_method) && (
+                        <span className="sha-readiness-tag" title="SHA / Insurance eligibility and claims pathway">
+                          SHA / Insurance
+                        </span>
+                      )}
+                    </td>
                     <td>{pay.date}</td>
                     <td>
-                      <button className="btn btn-ghost btn-sm" onClick={() => generateReceipt(pay)}>
-                        Print
-                      </button>
+                      {String(pay.status).toLowerCase() === 'completed' && (
+                        <button type="button" className="btn btn-ghost btn-sm" onClick={() => generateReceipt(pay)}>
+                          Receipt
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))
@@ -705,14 +717,21 @@ Thank you for your payment!
           </table>
         </div>
       </div>
+      {receiptData && (
+        <PaymentReceiptModal
+          {...receiptData}
+          user={user}
+          onClose={() => setReceiptData(null)}
+        />
+      )}
     </div>
   )
 }
 
-export default function FinancePage() {
+export default function FinancePage({ defaultView = 'billing' }) {
   return (
     <ErrorBoundary>
-      <FinancePageInner />
+      <FinancePageInner defaultView={defaultView} />
     </ErrorBoundary>
   )
 }

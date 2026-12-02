@@ -12,7 +12,7 @@ Health/
 └── .env.example
 ```
 
-## Quick Start
+## Quick Starto
 
 Backend:
 

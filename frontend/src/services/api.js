@@ -108,6 +108,7 @@ const normalizePayment = (payment) => ({
   invoice: payment.invoice_no || payment.invoice,
   amount: Number(payment.amount || 0),
   method: payment.payment_method,
+  transactionRef: payment.transaction_ref || payment.transaction_reference || payment.transactionRef,
   status: payment.status,
   date: formatDateTime(payment.payment_date || payment.created_at),
 })
@@ -297,6 +298,7 @@ const toPaymentPayload = (data = {}) => ({
   patient_id: optionalValue(data.patient_id || data.patientId),
   amount: data.amount,
   payment_method: optionalValue(data.payment_method || data.paymentMethod || data.method),
+  transaction_ref: optionalValue(data.transaction_ref || data.transactionRef),
   notes: data.notes,
 })
 
