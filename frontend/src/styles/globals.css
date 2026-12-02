@@ -65,6 +65,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 .auth-left::before, .auth-left::after { display: none; }
 .auth-brand { display: flex; align-items: center; gap: 12px; position: relative; z-index: 1; }
+.auth-brand-copy { display: grid; gap: 2px; }
+.auth-brand-tagline { color: var(--text-muted); font-size: .68rem; }
 .auth-logo {
   width: 42px; height: 42px; border-radius: var(--r-sm);
   background: var(--primary-soft);

@@ -92,7 +92,7 @@ export default function Sidebar({
         <div className="sb-secure">
           <span className="sb-secure-icon"><Icon name="lock" size={17} /></span>
           <span>
-            <strong>Secure workspace</strong>
+            <strong>NexaCare Clinical Security • RBAC Active</strong>
             <small>Patient data stays protected</small>
           </span>
         </div>

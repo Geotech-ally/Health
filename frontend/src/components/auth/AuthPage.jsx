@@ -83,18 +83,21 @@ export default function AuthPage() {
       <div className="auth-left">
         <div className="auth-brand">
           <div className="auth-logo"><Icon name="cross" size={21} /></div>
-          <div className="brand-name">
-            Nexa<span>Care</span>
+          <div className="auth-brand-copy">
+            <div className="brand-name">
+              Nexa<span>Care</span>
+            </div>
+            <span className="auth-brand-tagline">Interoperable Hospital &amp; Referral Management</span>
           </div>
         </div>
 
         <div className="auth-hero">
           <h1>
-            Smart Hospital <em>Management</em>
+            Connected care across <em>every level</em>
           </h1>
           <p>
-            Streamlined patient care, appointments, records, and billing in one
-            integrated platform. Built for modern healthcare facilities.
+            Interoperable Hospital &amp; Referral Management for multi-level facilities,
+            coordinating referrals, records, diagnostics, and billing for seamless patient care.
           </p>
           <div className="auth-metrics">
             <div className="auth-metric">

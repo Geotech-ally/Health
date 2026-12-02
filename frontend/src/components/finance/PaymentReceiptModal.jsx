@@ -246,11 +246,15 @@ export default function PaymentReceiptModal({ payment, invoice, patient, user, o
       : /^Level\s+\d+$/i.test(String(facilityLevel))
         ? `${facilityLevel} Facility`
         : String(facilityLevel)
+    const activeFacilityName = user?.hospital_name || 'Health Facility'
+    const brandedFacilityName = /^NexaCare(?:\s|$)/i.test(activeFacilityName)
+      ? activeFacilityName
+      : `NexaCare • ${activeFacilityName}`
 
     return {
       receiptNumber,
       date: formatReceiptDate(paidAt),
-      hospitalName: user?.hospital_name || 'NexaCare County & Sub-County Health System',
+      hospitalName: brandedFacilityName,
       facilityLevel: facilityLabel,
       status: cleared ? 'PAID / CLEARED' : 'PAYMENT RECEIVED',
       patientName,
