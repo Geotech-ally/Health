@@ -1,6 +1,7 @@
 import React, { useEffect } from "react"
 
 import { AppProvider, useApp } from "./context/AppContext"
+import { ThemeProvider } from "./context/ThemeContext"
 import AuthPage from "./components/auth/AuthPage"
 import Toast from "./components/common/Toast"
 import AppPage from "./pages/AppPage"
@@ -25,6 +26,10 @@ function AppContent() {
           name: `${userInfo.first_name || ""} ${userInfo.last_name || ""}`.trim() || userInfo.username,
           email: userInfo.email,
           role: userInfo.role,
+          facility_level: userInfo.facility_level || userInfo.facilityLevel,
+          facility: userInfo.facility,
+          hospital_name: userInfo.hospital_name || userInfo.hospitalName,
+          staff_id: userInfo.staff_id || userInfo.staffId,
         })
       })
       .catch(() => {
@@ -47,8 +52,10 @@ function AppContent() {
 
 export default function App() {
   return (
-    <AppProvider>
-      <AppContent />
-    </AppProvider>
+    <ThemeProvider>
+      <AppProvider>
+        <AppContent />
+      </AppProvider>
+    </ThemeProvider>
   )
 }

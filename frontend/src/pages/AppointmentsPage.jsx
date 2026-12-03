@@ -3,6 +3,7 @@ import { useApp } from '../context/AppContext'
 import { appointmentAPI, invoiceAPI, paymentAPI, patientAPI, referralAPI } from '../services/api'
 import { APPTS, PATS, FIN_INVOICES, FIN_PAYMENTS, REFERRALS } from '../utils/mockData'
 import { fmtKsh, formatDate } from '../utils/helpers'
+import PatientJourneyStepper from '../components/common/PatientJourneyStepper'
 
 const matchesUser = (value = '', userName = '') => {
   const normalizedValue = value.toLowerCase()
@@ -546,14 +547,15 @@ export default function AppointmentsPage() {
                 <th>Doctor</th>
                 <th>Type</th>
                 <th>Status</th>
+                <th>Patient Journey</th>
                 <th>Actions</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
-                <tr><td colSpan="6" style={{ textAlign: 'center', padding: '20px' }}>Loading appointments…</td></tr>
+                <tr><td colSpan="7" style={{ textAlign: 'center', padding: '20px' }}>Loading appointments…</td></tr>
               ) : filteredAppointments.length === 0 ? (
-                <tr><td colSpan="6" style={{ textAlign: 'center', padding: '20px' }}>No appointments scheduled</td></tr>
+                <tr><td colSpan="7" style={{ textAlign: 'center', padding: '20px' }}>No appointments scheduled</td></tr>
               ) : (
                 filteredAppointments.map((appt) => (
                   <tr key={appt.id || `${appt.t}-${appt.p}`}>
@@ -566,6 +568,13 @@ export default function AppointmentsPage() {
                         <span className="bdot"></span>
                         {appt.s}
                       </span>
+                    </td>
+                    <td>
+                      <PatientJourneyStepper
+                        patientName={appt.p || appt.patient_name}
+                        patients={PATS}
+                        compact
+                      />
                     </td>
                     <td style={{ display: 'flex', gap: '8px' }}>
                       <button className="btn btn-ghost" style={{ fontSize: '0.85em', padding: '4px 8px' }} onClick={() => handleSelectAppointment(appt)}>

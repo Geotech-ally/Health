@@ -91,3 +91,77 @@
   --text-3: var(--text-muted);
   --border-2: var(--border-strong);
 }
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --canvas: #0b1120;
+  --surface: #111827;
+  --surface-subtle: #0f172a;
+  --surface-muted: #0f172a;
+  --input-bg: #0f172a;
+  --border: #1e293b;
+  --border-strong: rgba(59, 130, 246, 0.3);
+
+  --text-primary: #f1f5f9;
+  --text-body: #e2e8f0;
+  --text-muted: #94a3b8;
+
+  --primary: #3b82f6;
+  --primary-hover: #2563eb;
+  --primary-soft: rgba(59, 130, 246, 0.16);
+  --primary-border: rgba(59, 130, 246, 0.3);
+  --teal: #2dd4bf;
+  --teal-soft: rgba(45, 212, 191, 0.14);
+  --positive: #22c55e;
+  --positive-soft: rgba(34, 197, 94, 0.16);
+  --warning: #fbbf24;
+  --warning-soft: rgba(251, 191, 36, 0.15);
+  --violet: #a78bfa;
+  --violet-soft: rgba(167, 139, 250, 0.16);
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.15);
+
+  --sidebar: #0f172a;
+  --sidebar-link: #94a3b8;
+  --sidebar-active: #3b82f6;
+  --sidebar-hover: rgba(59, 130, 246, 0.16);
+
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.25);
+  --shadow: 0 2px 6px rgba(0, 0, 0, 0.35), 0 12px 28px rgba(0, 0, 0, 0.45);
+  --shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.38), 0 18px 36px rgba(0, 0, 0, 0.5);
+  --focus-ring: 0 0 0 4px rgba(59, 130, 246, 0.22);
+
+  --blue: #3b82f6;
+  --blue-dark: #2563eb;
+  --blue-soft: rgba(59, 130, 246, 0.16);
+  --blue-line: rgba(59, 130, 246, 0.3);
+  --green: #22c55e;
+  --green-soft: rgba(34, 197, 94, 0.16);
+  --card: #111827;
+  --ink: #f1f5f9;
+  --muted: #94a3b8;
+  --line: #1e293b;
+  --field: #0f172a;
+
+  --bg: #0b1120;
+  --bg-2: #111827;
+  --bg-3: #0f172a;
+  --bg-4: #1e293b;
+  --cyan: #3b82f6;
+  --cyan-dim: rgba(59, 130, 246, 0.16);
+  --cyan-glow: rgba(59, 130, 246, 0.16);
+  --cyan-border: rgba(59, 130, 246, 0.3);
+  --green-dim: rgba(34, 197, 94, 0.16);
+  --amber: #fbbf24;
+  --amber-dim: rgba(251, 191, 36, 0.15);
+  --red: #f87171;
+  --red-dim: rgba(248, 113, 113, 0.15);
+  --sky: #3b82f6;
+  --sky-dim: rgba(59, 130, 246, 0.16);
+  --violet-dim: rgba(167, 139, 250, 0.16);
+  --text: #f1f5f9;
+  --text-2: #e2e8f0;
+  --text-3: #94a3b8;
+  --border-2: #1e293b;
+}

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 
 import { useApp } from '../context/AppContext'
 import { referralAPI, facilityAPI } from '../services/api'
+import ReferralTrackingWidget from '../components/common/ReferralTrackingWidget'
 import {
   FACILITIES,
   LAB_RESULTS,
@@ -359,6 +360,8 @@ export default function ReferralsPage() {
           </div>
         </div>
       </div>
+
+      <ReferralTrackingWidget referrals={visibleReferrals} />
 
       <div className="g2">
         {(canCreateReferral || canLinkRecords) && (

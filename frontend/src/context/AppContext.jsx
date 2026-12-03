@@ -19,12 +19,11 @@ export const AppProvider = ({ children }) => {
     token: initialToken,
     otpReg: null,
   })
-
   const [toasts, setToasts] = useState([])
 
   // State update helpers
   const setUser = useCallback((user) => {
-    setState(prev => ({ ...prev, user }))
+    setState(prev => ({ ...prev, user, currentSection: 's-dashboard' }))
   }, [])
 
   const setCurrentSection = useCallback((section) => {

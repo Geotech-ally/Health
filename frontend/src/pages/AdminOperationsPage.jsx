@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { useApp } from '../context/AppContext'
 import { facilityAPI, referralAPI, userAPI } from '../services/api'
 import { FACILITIES, REFERRALS, USERS } from '../utils/mockData'
+import GovInteroperabilityPanel from '../components/admin/GovInteroperabilityPanel'
 
 const createEmptyFacility = () => ({
   name: '',
@@ -138,6 +139,8 @@ export default function AdminOperationsPage() {
           </div>
         </div>
       </div>
+
+      <GovInteroperabilityPanel />
 
       <div className="g2">
         <div className="card">
